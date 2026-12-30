@@ -64,6 +64,15 @@ impl Modal {
         self
     }
 
+    /// Name the modal in the accessibility tree, e.g. after its title.
+    ///
+    /// See [`Area::accessible_name`].
+    #[inline]
+    pub fn accessible_name(mut self, name: impl Into<String>) -> Self {
+        self.area = self.area.accessible_name(name);
+        self
+    }
+
     /// Set the area of the modal.
     ///
     /// Default is [`Modal::default_area`].
@@ -90,6 +99,10 @@ impl Modal {
             inner: (inner, backdrop_response),
             response,
         } = area.show(ctx, |ui| {
+            // The modal blocks the rest of the UI, so tell assistive technology so.
+            ui.ctx()
+                .accesskit_node_builder(ui.unique_id(), |node| node.set_modal());
+
             let bg_rect = ui.ctx().content_rect();
             let bg_sense = Sense::CLICK | Sense::DRAG;
             let mut backdrop = ui.new_child(UiBuilder::new().sense(bg_sense).max_rect(bg_rect));

@@ -717,6 +717,25 @@ fn area_with_a_role() {
         .get_by_label("The file was saved");
 }
 
+/// A modal is a named dialog that is marked modal, since it blocks the rest of the UI.
+#[test]
+fn modal_is_a_named_modal_dialog() {
+    let mut harness = Harness::new_ui(|ui| {
+        egui::Modal::new(egui::Id::unique("delete"))
+            .accessible_name("Delete file")
+            .show(ui.ctx(), |ui| {
+                ui.label("Delete the file?");
+            });
+    });
+    harness.run();
+    let dialog = harness.get_by_role_and_label(Role::Dialog, "Delete file");
+    assert!(
+        dialog.accesskit_node().is_modal(),
+        "The dialog should be modal"
+    );
+    dialog.get_by_label("Delete the file?");
+}
+
 /// `ScrollIntoView` on a sensed `Ui` uses its final rect, not the `Rect::NOTHING` it first registers with.
 #[test]
 fn sensed_ui_can_be_scrolled_into_view() {
